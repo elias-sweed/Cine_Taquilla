@@ -1,0 +1,13 @@
+[database]
+port = 54322
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/auth/callback"]
+
+[storage]
+enabled = true
+
+[functions]
+enabled = true

@@ -1,0 +1,55 @@
+export {
+  Ticket,
+  type TicketProps,
+  TicketSeat,
+  type TicketSeatProps,
+  Showtime,
+  type ShowtimeProps,
+} from './entities';
+export {
+  TicketNumber,
+  ExternalCode,
+  SeatCode,
+} from './shared/value-objects';
+export {
+  DomainError,
+  TicketNotFoundError,
+  DuplicateTicketError,
+  InvalidTicketStateError,
+  InvalidShowtimeError,
+  SeatAlreadyUsedError,
+  InvalidShowtimeCombinationError,
+  BusinessRuleViolationError,
+  isDomainError,
+} from './shared/errors';
+export {
+  TicketStatus,
+  TICKET_STATUSES,
+  isValidTicketStatus,
+  ticketStatusLabel,
+  TicketSource,
+  TICKET_SOURCES,
+  isValidTicketSource,
+  ticketSourceLabel,
+  UserRole,
+  USER_ROLES,
+  isValidUserRole,
+  userRoleLabel,
+  canManageUsers,
+  canManageCinema,
+  canImportTickets,
+  canReviewOCR,
+  canManageAccess,
+  canReadDashboard,
+  canReadReports,
+  canReadAuditLogs,
+} from './shared/types';
+export type {
+  TicketRepository,
+  TicketSeatRepository,
+  ProfileRepository,
+  Profile,
+  OcrProvider,
+  OcrResult,
+  QrReader,
+} from './interfaces';

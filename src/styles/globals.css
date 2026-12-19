@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-gray-50 text-cinema-dark;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .section-header {
+    @apply flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6;
+  }
+  .section-title {
+    @apply text-xl font-semibold text-cinema-dark;
+  }
+  .section-subtitle {
+    @apply text-sm text-cinema-secondary;
+  }
+  .stat-card {
+    @apply rounded-xl border border-input bg-background p-6;
+  }
+  .stat-value {
+    @apply text-2xl font-bold text-cinema-dark;
+  }
+  .stat-label {
+    @apply text-xs text-cinema-secondary uppercase tracking-wider;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

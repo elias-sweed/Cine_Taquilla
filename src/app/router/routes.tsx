@@ -1,0 +1,17 @@
+export const routes = {
+  root: '/',
+  login: '/login',
+  dashboard: '/dashboard',
+  movies: '/movies',
+  rooms: '/rooms',
+  showtimes: '/showtimes',
+  tickets: '/tickets',
+  ticketImport: '/ticket-import',
+  ocrReview: '/ocr-review',
+  accessControl: '/access-control',
+  attendance: '/attendance',
+  reports: '/reports',
+  users: '/users',
+  notFound: '/not-found',
+  config: '/config',
+} as const;
