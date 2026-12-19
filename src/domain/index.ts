@@ -5,6 +5,12 @@ export {
   type TicketSeatProps,
   Showtime,
   type ShowtimeProps,
+  Branch,
+  type BranchProps,
+  Room,
+  type RoomProps,
+  Movie,
+  type MovieProps,
 } from './entities';
 export {
   TicketNumber,
@@ -22,17 +28,18 @@ export {
   BusinessRuleViolationError,
   isDomainError,
 } from './shared/errors';
-export {
+export type {
   TicketStatus,
   TICKET_STATUSES,
-  isValidTicketStatus,
-  ticketStatusLabel,
   TicketSource,
   TICKET_SOURCES,
-  isValidTicketSource,
-  ticketSourceLabel,
   UserRole,
   USER_ROLES,
+} from './shared/types';
+
+export {
+  isValidTicketStatus,
+  ticketStatusLabel,
   isValidUserRole,
   userRoleLabel,
   canManageUsers,
@@ -53,3 +60,5 @@ export type {
   OcrResult,
   QrReader,
 } from './interfaces';
+export type { Entity } from './shared/types/Entity';
+export type { AggregateRoot } from './shared/types/AggregateRoot';

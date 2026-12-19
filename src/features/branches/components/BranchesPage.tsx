@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, Edit3, XCircle, Search } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
-import { useToast } from '@/shared/components/ui/toast';
 import { useBranches } from '../hooks/useBranches';
 import type {
   CreateBranchInput,
@@ -14,7 +12,6 @@ import type {
 export const BranchesPage = () => {
   const { branches, loading, error, refetch, createBranch, updateBranch, deleteBranch } =
     useBranches();
-  const { showToast } = useToast();
 
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
@@ -41,7 +38,7 @@ export const BranchesPage = () => {
   };
 
   const handleDelete = async () => {
-    if (!selectedBranch) return;
+    if (!selectedBranch) {return;}
     setDeleteLoading(true);
     try {
       await deleteBranch(selectedBranch.id);
@@ -225,7 +222,7 @@ export const BranchesPage = () => {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!editingBranch) return;
+              if (!editingBranch) {return;}
               const formData = new FormData(e.currentTarget);
               void handleUpdate({
                 id: editingBranch.id,
@@ -239,26 +236,33 @@ export const BranchesPage = () => {
           >
             <div className="space-y-2">
               <label className="text-sm font-medium text-cinema-secondary">Nombre</label>
-              <Input name="name" defaultValue={editingBranch.name} required />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-cinema-secondary">Código</label>
-              <Input name="code" defaultValue={editingBranch.code} required />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-cinema-secondary">Dirección</label>
-              <Input name="address" defaultValue={editingBranch.address || ''} />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-cinema-secondary flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="is_active"
-                  defaultChecked={editingBranch.isActive}
-                  className="w-4 h-4 text-cinema-primary rounded border-cinema-secondary"
-                />
-                Activa
-              </label>
+              {editingBranch && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-cinema-secondary">Nombre</label>
+                    <Input name="name" defaultValue={editingBranch.name} required />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-cinema-secondary">Código</label>
+                    <Input name="code" defaultValue={editingBranch.code} required />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-cinema-secondary">Dirección</label>
+                    <Input name="address" defaultValue={editingBranch.address || ''} />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-cinema-secondary flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name="is_active"
+                        defaultChecked={editingBranch.isActive}
+                        className="w-4 h-4 text-cinema-primary rounded border-cinema-secondary"
+                      />
+                      Activa
+                    </label>
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={() => setOpenEdit(false)}>

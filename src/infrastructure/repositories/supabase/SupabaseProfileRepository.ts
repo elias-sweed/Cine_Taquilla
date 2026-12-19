@@ -12,7 +12,7 @@ export class SupabaseProfileRepository implements ProfileRepository {
       .eq('id', id)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('PROFILE_FETCH_ERROR', error.message);
     }
     return mapDbProfile(data);
@@ -26,7 +26,7 @@ export class SupabaseProfileRepository implements ProfileRepository {
       .eq('email', email)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('PROFILE_FETCH_ERROR', error.message);
     }
     return mapDbProfile(data);
@@ -45,14 +45,14 @@ export class SupabaseProfileRepository implements ProfileRepository {
       })
       .select()
       .single();
-    if (error) throw new DomainError('PROFILE_SAVE_ERROR', error.message);
+    if (error) {throw new DomainError('PROFILE_SAVE_ERROR', error.message);}
     return mapDbProfile(data);
   }
 
   async findAll(): Promise<Profile[]> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase.from('profiles').select('*');
-    if (error) throw new DomainError('PROFILE_FETCH_ALL_ERROR', error.message);
+    if (error) {throw new DomainError('PROFILE_FETCH_ALL_ERROR', error.message);}
     return (data ?? []).map(mapDbProfile);
   }
 }

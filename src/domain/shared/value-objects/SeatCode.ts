@@ -1,12 +1,12 @@
 export class SeatCode {
   readonly value: string;
 
-  private constructor(value: string) {
+  constructor(value: string) {
     this.value = value;
   }
 
-  static create(value: string): SeatCode {
-    if (!value || value.trim().length === 0) {
+  static create(value: string | null | undefined): SeatCode {
+    if (!value || typeof value !== 'string' || value.trim().length === 0) {
       throw new Error('El código de asiento no puede estar vacío');
     }
     return new SeatCode(value.trim().toUpperCase());

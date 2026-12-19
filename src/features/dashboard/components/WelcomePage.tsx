@@ -1,4 +1,4 @@
-import { routes } from '@/app/router/routes';
+import { Link } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/button';
 import { LayoutDashboard, Film, Layout, Ticket, Scan, FileText } from 'lucide-react';
 
@@ -13,43 +13,43 @@ const features: FeatureItem[] = [
   {
     label: 'Dashboard',
     description: 'Estado de las seis salas y asistencia',
-    href: routes.dashboard,
+    href: '/dashboard',
     icon: <LayoutDashboard size={20} />,
   },
   {
     label: 'Películas',
     description: 'Gestión de cartelera',
-    href: routes.movies,
+    href: '/movies',
     icon: <Film size={20} />,
   },
   {
     label: 'Salas',
     description: 'Configuración de salas y capacidad',
-    href: routes.rooms,
+    href: '/rooms',
     icon: <Layout size={20} />,
   },
   {
     label: 'Funciones',
     description: 'Programación de funciones',
-    href: routes.showtimes,
+    href: '/showtimes',
     icon: <Ticket size={20} />,
   },
   {
     label: 'Tickets',
     description: 'Registro y consulta de tickets',
-    href: routes.tickets,
+    href: '/tickets',
     icon: <Ticket size={20} />,
   },
   {
     label: 'Importar tickets',
     description: 'OCR y revisión de fotografías',
-    href: routes.ticketImport,
+    href: '/ticket-import',
     icon: <FileText size={20} />,
   },
   {
     label: 'Control de acceso',
     description: 'Escaneo y registro de ingresos',
-    href: routes.accessControl,
+    href: '/access-control',
     icon: <Scan size={20} />,
   },
 ];
@@ -106,15 +106,16 @@ export const WelcomePage = () => {
               asChild
               variant="outline"
               className="w-full h-48 flex flex-col items-center justify-center gap-3 text-left p-4 hover:bg-cinema-primary/5 transition-colors"
-              to={feature.href}
             >
-              <div className="w-10 h-10 rounded-lg bg-cinema-primary/10 flex items-center justify-center text-cinema-primary">
-                {feature.icon}
-              </div>
-              <div className="text-left">
-                <h3 className="font-semibold">{feature.label}</h3>
-                <p className="text-xs text-cinema-secondary">{feature.description}</p>
-              </div>
+              <Link to={feature.href}>
+                <div className="w-10 h-10 rounded-lg bg-cinema-primary/10 flex items-center justify-center text-cinema-primary">
+                  {feature.icon}
+                </div>
+                <div className="text-left">
+                  <h3 className="font-semibold">{feature.label}</h3>
+                  <p className="text-xs text-cinema-secondary">{feature.description}</p>
+                </div>
+              </Link>
             </Button>
           ))}
         </div>

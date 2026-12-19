@@ -8,11 +8,11 @@ export const TICKET_STATUSES: TicketStatus[] = [
   'CANCELLED',
 ];
 
-export const isValidTicketStatus = (status: string): status is TicketStatus => {
+export function isValidTicketStatus(status: string): status is TicketStatus {
   return TICKET_STATUSES.includes(status as TicketStatus);
-};
+}
 
-export const ticketStatusLabel = (status: TicketStatus): string => {
+export function ticketStatusLabel(status: TicketStatus): string {
   const labels: Record<TicketStatus, string> = {
     REGISTERED: 'Registrado',
     PENDING: 'Pendiente de ingreso',
@@ -21,4 +21,4 @@ export const ticketStatusLabel = (status: TicketStatus): string => {
     CANCELLED: 'Cancelado',
   };
   return labels[status];
-};
+}

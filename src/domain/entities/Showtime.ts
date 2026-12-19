@@ -53,11 +53,13 @@ export class Showtime {
   }
 
   private static validateTime(timeStr: string): void {
-    const timeRegex = /^\d{2}:\d{2}$/;
+    const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
     if (!timeRegex.test(timeStr)) {
       throw new DomainError('INVALID_TIME_FORMAT', 'La hora debe tener formato HH:MM');
     }
-    const [hours, minutes] = timeStr.split(':').map(Number);
+    const parts = timeStr.split(':');
+    const hours = Number(parts[0]);
+    const minutes = Number(parts[1]);
     if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
       throw new DomainError('INVALID_TIME', 'La hora no es válida');
     }

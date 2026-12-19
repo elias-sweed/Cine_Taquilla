@@ -1,22 +1,19 @@
-import { useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { routes } from '@/app/router/routes';
-import { Fingerprint, ShieldCheck, AlertCircle, CheckCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Fingerprint, AlertCircle } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { useToast } from '@/shared/components/ui/toast';
 
 interface BiometricLoginProps {
-  onSuccess: (userId: string) => void;
+  onSuccess: () => void;
 }
 
 export const BiometricLogin = ({ onSuccess }: BiometricLoginProps) => {
-  const navigate = useNavigate();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useCallback(() => {
+  useEffect(() => {
     const checkSupport = async () => {
       if (typeof window === 'undefined' || !window.PublicKeyCredential) {
         setSupported(false);
@@ -72,9 +69,11 @@ export const BiometricLogin = ({ onSuccess }: BiometricLoginProps) => {
       }
 
       // Solicitar autenticación biométrica al dispositivo
+      /* eslint-disable @typescript-eslint/no-explicit-any */
       const credential = await (navigator.credentials as any).get({
         publicKey: options,
       });
+      /* eslint-enable @typescript-eslint/no-explicit-any */
 
       // Enviar respuesta al servidor para verificación
       const authResponse = await fetch(`${supabaseUrl}/functions/v1/webauthn-authenticate`, {
@@ -99,8 +98,8 @@ export const BiometricLogin = ({ onSuccess }: BiometricLoginProps) => {
         throw new Error(errorData.error || 'Verificación biométrica fallida');
       }
 
-      const result = await authResponse.json();
-      onSuccess(result.userId);
+      await authResponse.json();
+      onSuccess();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de autenticación biométrica');
       showToast({
@@ -140,7 +139,7 @@ export const BiometricLogin = ({ onSuccess }: BiometricLoginProps) => {
       ) : (
         <>
           <div className="flex items-center gap-2 text-xs text-cinema-secondary">
-            <ShieldCheck className="w-4 h-4 text-cinema-success" />
+            <Fingerprint className="w-4 h-4 text-cinema-success" />
             Autenticación biométrica disponible
           </div>
           <Button
@@ -153,7 +152,7 @@ export const BiometricLogin = ({ onSuccess }: BiometricLoginProps) => {
           </Button>
           {error && (
             <div className="flex items-center gap-2 text-xs text-cinema-error">
-              <AlertCircle className="w-4 h-4" />
+              <Fingerprint className="w-4 h-4" />
               {error}
             </div>
           )}

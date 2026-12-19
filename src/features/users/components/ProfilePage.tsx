@@ -1,11 +1,8 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { routes } from '@/app/router/routes';
-import { User, ShieldCheck, Lock, Mail, Film, Ticket } from 'lucide-react';
+import { User } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { Button } from '@/shared/components/ui/button';
 import { useToast } from '@/shared/components/ui/toast';
-import { useAuth } from '@/shared/hooks/useAuth';
+import { useAuth, useNavigate } from '@/shared/hooks/useAuth';
 import { BiometricSettings } from '@/features/authentication/components/BiometricSettings';
 
 export const ProfilePage = () => {
@@ -13,10 +10,11 @@ export const ProfilePage = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
+
   const handleLogout = async () => {
     try {
       await signOut();
-      navigate(routes.login);
+      navigate('/login');
     } catch (err) {
       showToast({
         type: 'error',

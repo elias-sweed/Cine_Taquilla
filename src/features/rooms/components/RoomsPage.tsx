@@ -2,11 +2,10 @@ import { useState, useCallback, useEffect } from 'react';
 import { Plus, Trash2, Edit3, XCircle, Search } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
 import { useToast } from '@/shared/components/ui/toast';
-import { getSupabaseClient, isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseRoomRepository } from '@/infrastructure/repositories/supabase/SupabaseRoomRepository';
+import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 
 export const RoomsPage = () => {
   const { showToast } = useToast();
@@ -45,7 +44,7 @@ export const RoomsPage = () => {
     loadRooms();
   }, [loadRooms]);
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const branchId = formData.get('branch_id') as string;
@@ -71,9 +70,9 @@ export const RoomsPage = () => {
     }
   };
 
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingRoom) return;
+    if (!editingRoom) {return;}
 
     const formData = new FormData(e.currentTarget);
     const branchId = formData.get('branch_id') as string;
@@ -97,7 +96,7 @@ export const RoomsPage = () => {
   };
 
   const handleDelete = async () => {
-    if (!selectedRoom) return;
+    if (!selectedRoom) {return;}
     setDeleteLoading(true);
     try {
       await repo.delete(selectedRoom.id);

@@ -10,3 +10,5 @@ export { Room } from './Room';
 export type { RoomProps } from './Room';
 export { Movie } from './Movie';
 export type { MovieProps } from './Movie';
+export type { AggregateRoot } from '../shared/types/AggregateRoot';
+export type { Entity } from '../shared/types/Entity';

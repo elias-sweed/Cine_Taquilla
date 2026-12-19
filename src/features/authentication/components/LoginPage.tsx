@@ -8,7 +8,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { useAuth } from '@/shared/hooks/useAuth';
-import { Mail, Lock, Eye, EyeOff, ShieldCheck, Film } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Film } from 'lucide-react';
 import { BiometricLogin } from './BiometricLogin';
 
 export const LoginPage = () => {
@@ -18,7 +18,7 @@ export const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleBiometricSuccess = useCallback((userId: string) => {
+  const handleBiometricSuccess = useCallback(() => {
     navigate(routes.dashboard);
   }, [navigate]);
 
@@ -43,7 +43,6 @@ export const LoginPage = () => {
     setError(null);
     try {
       await signIn(data.email, data.password);
-      navigate(routes.dashboard);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Error al iniciar sesión'

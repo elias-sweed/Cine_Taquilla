@@ -36,9 +36,9 @@ interface ShowtimeWithRelations extends ShowtimeRow {
 const mapRowToDTO = (row: ShowtimeWithRelations): ShowtimeDTO => ({
   id: row.id,
   movieId: row.movie_id,
-  movieTitle: row.movies?.title ?? null,
+  movieTitle: row.movies?.title,
   roomId: row.room_id,
-  roomNumber: row.rooms?.number ?? null,
+  roomNumber: row.rooms?.number,
   showDate: row.show_date,
   showTime: row.show_time,
   endTime: row.end_time,
@@ -59,7 +59,7 @@ export class SupabaseShowtimeRepository {
       `)
       .order('show_date', { ascending: true })
       .order('show_time', { ascending: true });
-    if (error) throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);
+    if (error) {throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);}
     return (data ?? []).map(mapRowToDTO);
   }
 
@@ -75,7 +75,7 @@ export class SupabaseShowtimeRepository {
       .eq('id', id)
       .single<ShowtimeWithRelations>();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);
     }
     return mapRowToDTO(data);
@@ -92,7 +92,7 @@ export class SupabaseShowtimeRepository {
       `)
       .eq('show_date', showDate)
       .order('show_time', { ascending: true });
-    if (error) throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);
+    if (error) {throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);}
     return (data ?? []).map(mapRowToDTO);
   }
 
@@ -108,7 +108,7 @@ export class SupabaseShowtimeRepository {
       .eq('room_id', roomId)
       .order('show_date', { ascending: true })
       .order('show_time', { ascending: true });
-    if (error) throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);
+    if (error) {throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);}
     return (data ?? []).map(mapRowToDTO);
   }
 
@@ -123,7 +123,7 @@ export class SupabaseShowtimeRepository {
       .eq('movie_id', movieId)
       .order('show_date', { ascending: true })
       .order('show_time', { ascending: true });
-    if (error) throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);
+    if (error) {throw new DomainError('SHOWTIME_FETCH_ERROR', error.message);}
     return (data ?? []).map(mapRowToDTO);
   }
 
@@ -143,7 +143,7 @@ export class SupabaseShowtimeRepository {
         movies (title, duration_minutes, classification),
         rooms (number, name)
       `)
-      .single<ShowtimeWithRelations>();
+      .single();
     if (error) {
       if (error.code === '23505') {
         throw new DomainError(
@@ -153,36 +153,31 @@ export class SupabaseShowtimeRepository {
       }
       throw new DomainError('SHOWTIME_CREATE_ERROR', error.message);
     }
-    return mapRowToDTO(data);
+    return mapRowToDTO(data[0] as ShowtimeWithRelations);
   }
 
   async update(input: UpdateShowtimeInput): Promise<ShowtimeDTO> {
     const supabase = getSupabaseClient();
     const updates: Record<string, unknown> = {};
-    if (input.movieId !== undefined) updates.movie_id = input.movieId;
-    if (input.roomId !== undefined) updates.room_id = input.roomId;
-    if (input.showDate !== undefined) updates.show_date = input.showDate;
-    if (input.showTime !== undefined) updates.show_time = input.showTime;
-    if (input.isActive !== undefined) updates.is_active = input.isActive;
+    if (input.movieId !== undefined) {updates.movie_id = input.movieId;}
+    if (input.roomId !== undefined) {updates.room_id = input.roomId;}
+    if (input.showDate !== undefined) {updates.show_date = input.showDate;}
+    if (input.showTime !== undefined) {updates.show_time = input.showTime;}
+    if (input.isActive !== undefined) {updates.is_active = input.isActive;}
 
     const { data, error } = await supabase
       .from('showtimes')
       .update(updates)
       .eq('id', input.id)
-      .select(`
-        *,
-        movies (title, duration_minutes, classification),
-        rooms (number, name)
-      `)
-      .single<ShowtimeWithRelations>();
-    if (error) throw new DomainError('SHOWTIME_UPDATE_ERROR', error.message);
-    return mapRowToDTO(data);
+      .select();
+    if (error) {throw new DomainError('SHOWTIME_UPDATE_ERROR', error.message);}
+    return mapRowToDTO(data[0] as ShowtimeWithRelations);
   }
 
   async delete(id: string): Promise<void> {
     const supabase = getSupabaseClient();
     const { error } = await supabase.from('showtimes').delete().eq('id', id);
-    if (error) throw new DomainError('SHOWTIME_DELETE_ERROR', error.message);
+    if (error) {throw new DomainError('SHOWTIME_DELETE_ERROR', error.message);}
   }
 
   async checkOverlap(
@@ -194,7 +189,7 @@ export class SupabaseShowtimeRepository {
   ): Promise<ShowtimeConflictCheck> {
     const supabase = getSupabaseClient();
 
-    const [startHours, startMinutes] = showTime.split(':').map(Number);
+    const [startHours=0, startMinutes=0] = showTime.split(':').map(Number);
     const startMinutesTotal = startHours * 60 + startMinutes;
     const endMinutesTotal = startMinutesTotal + durationMinutes;
 
@@ -212,17 +207,15 @@ export class SupabaseShowtimeRepository {
     }
 
     const { data, error } = await query;
-    if (error) throw new DomainError('SHOWTIME_CONFLICT_ERROR', error.message);
+    if (error) {throw new DomainError('SHOWTIME_CONFLICT_ERROR', error.message);}
 
-    const showtimes = (data ?? []) as Array<{
-      id: string;
-      show_time: string;
-      movies: { duration_minutes: number | null; title: string | null } | null;
-    }>;
+    const showtimes = (data ?? []) as any[];
 
     for (const existing of showtimes) {
-      const existingDuration = existing.movies?.duration_minutes ?? 60;
-      const [existingStartHours, existingStartMinutes] = existing.show_time.split(':').map(Number);
+      const existingDuration = (existing as any).movies?.duration_minutes ?? 60;
+      const parts = ((existing as any).show_time || '').split(':');
+      const existingStartHours = Number(parts[0]) || 0;
+      const existingStartMinutes = Number(parts[1]) || 0;
       const existingStartTotal = existingStartHours * 60 + existingStartMinutes;
       const existingEndTotal = existingStartTotal + existingDuration;
 
@@ -230,11 +223,11 @@ export class SupabaseShowtimeRepository {
         return {
           hasConflict: true,
           conflictingShowtime: {
-            id: existing.id,
-            movieId: existing.movies?.title ?? '',
+            id: (existing as any).id,
+            movieId: ((existing as any).movies?.title ?? ''),
             showDate,
-            showTime: existing.show_time,
-          } as ShowtimeDTO,
+            showTime: (existing as any).show_time,
+          } as unknown as ShowtimeDTO,
         };
       }
     }

@@ -1,12 +1,12 @@
 export class TicketNumber {
   readonly value: string;
 
-  private constructor(value: string) {
+  constructor(value: string) {
     this.value = value;
   }
 
-  static create(value: string): TicketNumber {
-    if (!value || value.trim().length === 0) {
+  static create(value: string | null | undefined): TicketNumber {
+    if (!value || typeof value !== 'string' || value.trim().length === 0) {
       throw new Error('El número de ticket no puede estar vacío');
     }
     const trimmed = value.trim();

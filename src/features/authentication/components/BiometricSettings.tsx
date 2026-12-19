@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from 'react';
-import { Fingerprint, ShieldCheck, AlertCircle, CheckCircle, Trash2, Clock } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Fingerprint, AlertCircle, CheckCircle, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { useToast } from '@/shared/components/ui/toast';
 import { getSupabaseClient, isSupabaseConfigured } from '@/infrastructure/supabase/client';
@@ -15,7 +15,7 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
   const [configuring, setConfiguring] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
 
-  useCallback(() => {
+  useEffect(() => {
     if (typeof window === 'undefined' || !window.PublicKeyCredential) {
       setSupported(false);
       return;
@@ -23,7 +23,7 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
     window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
       .then(setSupported)
       .catch(() => setSupported(false));
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     loadCredentials();
@@ -41,7 +41,7 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
         .select('*')
         .eq('user_id', userId)
         .order('created_at', { ascending: false });
-      if (error) throw error;
+      if (error) {throw error;}
       setCredentials(data ?? []);
     } catch {
       setCredentials([]);
@@ -122,9 +122,9 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
   };
 
   const handleRemove = async (credentialId: string) => {
-    if (!confirm('¿Está seguro de que desea eliminar esta credencial biométrica?')) return;
+    if (!confirm('¿Está seguro de que desea eliminar esta credencial biométrica?')) {return;}
 
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured()) {return;}
 
     try {
       const supabase = getSupabaseClient();
@@ -132,7 +132,7 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
         .from('webauthn_credentials')
         .delete()
         .eq('id', credentialId);
-      if (error) throw error;
+      if (error) {throw error;}
       await loadCredentials();
       showToast({
         type: 'success',

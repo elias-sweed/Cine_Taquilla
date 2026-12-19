@@ -8,7 +8,7 @@ export class SupabaseBranchRepository {
       .from('branches')
       .select('*')
       .order('name');
-    if (error) throw new DomainError('BRANCH_FETCH_ERROR', error.message);
+    if (error) {throw new DomainError('BRANCH_FETCH_ERROR', error.message);}
     return data ?? [];
   }
 
@@ -20,7 +20,7 @@ export class SupabaseBranchRepository {
       .eq('id', id)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('BRANCH_FETCH_ERROR', error.message);
     }
     return data;
@@ -50,13 +50,13 @@ export class SupabaseBranchRepository {
       .eq('id', id)
       .select()
       .single();
-    if (error) throw new DomainError('BRANCH_UPDATE_ERROR', error.message);
+    if (error) {throw new DomainError('BRANCH_UPDATE_ERROR', error.message);}
     return data;
   }
 
   async delete(id: string): Promise<void> {
     const supabase = getSupabaseClient();
     const { error } = await supabase.from('branches').delete().eq('id', id);
-    if (error) throw new DomainError('BRANCH_DELETE_ERROR', error.message);
+    if (error) {throw new DomainError('BRANCH_DELETE_ERROR', error.message);}
   }
 }

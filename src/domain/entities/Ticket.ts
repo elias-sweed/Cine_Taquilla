@@ -43,11 +43,11 @@ export class Ticket {
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
-  private constructor(props: TicketProps) {
+  constructor(props: TicketProps) {
     this.id = props.id ?? crypto.randomUUID();
     this.showtimeId = props.showtimeId;
-    this.ticketNumber = TicketNumber.create(props.ticketNumber);
-    this.externalCode = ExternalCode.create(props.externalCode ?? null);
+    this.ticketNumber = new TicketNumber(props.ticketNumber);
+    this.externalCode = new ExternalCode(props.externalCode ?? null);
     this.sourceType = props.sourceType;
     this.customerName = props.customerName ?? null;
     this.quantity = props.quantity;
@@ -67,6 +67,9 @@ export class Ticket {
     if (props.quantity <= 0) {
       throw new DomainError('INVALID_QUANTITY', 'La cantidad debe ser mayor que cero');
     }
+    if (!props.ticketNumber || props.ticketNumber.trim().length === 0) {
+      throw new DomainError('INVALID_TICKET_NUMBER', 'El número de ticket es obligatorio');
+    }
     return new Ticket(props);
   }
 
@@ -75,9 +78,22 @@ export class Ticket {
       return this;
     }
     return new Ticket({
-      ...this,
       id: this.id,
+      showtimeId: this.showtimeId,
+      ticketNumber: this.ticketNumber.value,
+      externalCode: this.externalCode.value,
+      sourceType: this.sourceType,
+      customerName: this.customerName,
+      quantity: this.quantity,
       status: 'CHECKED_IN',
+      ocrConfidence: this.ocrConfidence,
+      ocrRawText: this.ocrRawText,
+      imageUrl: this.imageUrl,
+      imageSha256: this.imageSha256,
+      requiresReview: this.requiresReview,
+      reviewNotes: this.reviewNotes,
+      createdBy: this.createdBy,
+      createdAt: this.createdAt,
       updatedAt: new Date(),
     });
   }
@@ -87,9 +103,22 @@ export class Ticket {
       throw new DomainError('CANNOT_REJECT_CHECKED_IN', 'No se puede rechazar un ticket ya ingresado');
     }
     return new Ticket({
-      ...this,
       id: this.id,
+      showtimeId: this.showtimeId,
+      ticketNumber: this.ticketNumber.value,
+      externalCode: this.externalCode.value,
+      sourceType: this.sourceType,
+      customerName: this.customerName,
+      quantity: this.quantity,
       status: 'REJECTED',
+      ocrConfidence: this.ocrConfidence,
+      ocrRawText: this.ocrRawText,
+      imageUrl: this.imageUrl,
+      imageSha256: this.imageSha256,
+      requiresReview: this.requiresReview,
+      reviewNotes: this.reviewNotes,
+      createdBy: this.createdBy,
+      createdAt: this.createdAt,
       updatedAt: new Date(),
     });
   }
@@ -99,9 +128,22 @@ export class Ticket {
       throw new DomainError('CANNOT_CANCEL_CHECKED_IN', 'No se puede cancelar un ticket ya ingresado');
     }
     return new Ticket({
-      ...this,
       id: this.id,
+      showtimeId: this.showtimeId,
+      ticketNumber: this.ticketNumber.value,
+      externalCode: this.externalCode.value,
+      sourceType: this.sourceType,
+      customerName: this.customerName,
+      quantity: this.quantity,
       status: 'CANCELLED',
+      ocrConfidence: this.ocrConfidence,
+      ocrRawText: this.ocrRawText,
+      imageUrl: this.imageUrl,
+      imageSha256: this.imageSha256,
+      requiresReview: this.requiresReview,
+      reviewNotes: this.reviewNotes,
+      createdBy: this.createdBy,
+      createdAt: this.createdAt,
       updatedAt: new Date(),
     });
   }

@@ -11,5 +11,6 @@ export const isValidEmail = (email: string): boolean => {
 };
 
 export const isValidPhone = (phone: string): boolean => {
+  // eslint-disable-next-line no-useless-escape
   return /^[\d\s\-\(\)]+$/.test(phone) && phone.length >= 7;
 };

@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { routes } from '@/app/router/routes';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
@@ -9,15 +9,12 @@ import {
   Scan,
   FileText,
   Users,
-  Settings,
   LogOut,
   Shield,
   BarChart3,
   Building2,
   User,
 } from 'lucide-react';
-import { canManageUsers, canManageCinema, canImportTickets, canReviewOCR, canManageAccess, canReadDashboard, canReadReports } from '@/domain/shared/types/UserRole';
-
 interface NavItem {
   label: string;
   href: string;
@@ -50,11 +47,10 @@ const roleLabels: Record<string, string> = {
 
 export const Sidebar = () => {
   const { session, signOut } = useAuth();
-  const location = useLocation();
 
   const visibleItems = navItems.filter((item) => {
-    if (!item.roles) return true;
-    if (!session) return false;
+    if (!item.roles) {return true;}
+    if (!session) {return false;}
     return item.roles.includes(session.role);
   });
 

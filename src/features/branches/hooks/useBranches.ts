@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useToast } from '@/shared/components/ui/toast';
-import { getSupabaseClient, isSupabaseConfigured } from '@/infrastructure/supabase/client';
+import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseBranchRepository } from '@/infrastructure/repositories/supabase/SupabaseBranchRepository';
 import type {
   BranchDTO,

@@ -2,11 +2,10 @@ import { useState, useCallback, useEffect } from 'react';
 import { Plus, Trash2, Edit3, XCircle, Search } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
 import { useToast } from '@/shared/components/ui/toast';
-import { getSupabaseClient, isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseMovieRepository } from '@/infrastructure/repositories/supabase/SupabaseMovieRepository';
+import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 
 export const MoviesPage = () => {
   const { showToast } = useToast();
@@ -45,7 +44,7 @@ export const MoviesPage = () => {
     loadMovies();
   }, [loadMovies]);
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const title = formData.get('title') as string;
@@ -71,9 +70,9 @@ export const MoviesPage = () => {
     }
   };
 
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingMovie) return;
+    if (!editingMovie) {return;}
 
     const formData = new FormData(e.currentTarget);
     const title = formData.get('title') as string;
@@ -97,7 +96,7 @@ export const MoviesPage = () => {
   };
 
   const handleDelete = async () => {
-    if (!selectedMovie) return;
+    if (!selectedMovie) {return;}
     setDeleteLoading(true);
     try {
       await repo.delete(selectedMovie.id);

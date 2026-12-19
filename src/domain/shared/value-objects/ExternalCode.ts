@@ -1,7 +1,7 @@
 export class ExternalCode {
   readonly value: string | null;
 
-  private constructor(value: string | null) {
+  constructor(value: string | null) {
     this.value = value;
   }
 
@@ -17,8 +17,8 @@ export class ExternalCode {
   }
 
   equals(other: ExternalCode): boolean {
-    if (this.value === null && other.value === null) return true;
-    if (this.value === null || other.value === null) return false;
+    if (this.value === null && other.value === null) {return true;}
+    if (this.value === null || other.value === null) {return false;}
     return this.value === other.value;
   }
 

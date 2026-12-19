@@ -1,6 +1,6 @@
 import type { Ticket } from '../../entities/Ticket';
 import type { TicketSeat } from '../../entities/TicketSeat';
-import { DomainError } from '../../shared/errors/DomainError';
+
 
 export interface TicketRepository {
   findById(id: string): Promise<Ticket | null>;

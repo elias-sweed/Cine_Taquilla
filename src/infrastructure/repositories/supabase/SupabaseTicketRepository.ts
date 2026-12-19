@@ -1,11 +1,12 @@
 import { getSupabaseClient } from '../../supabase/client';
-import type { TicketRepository } from '../../../../domain/interfaces/repositories/TicketRepository';
-import type { Ticket } from '../../../../domain/entities/Ticket';
-import type { TicketSeat } from '../../../../domain/entities/TicketSeat';
-import { DomainError } from '../../../../domain/shared/errors/DomainError';
+import type { TicketRepository } from '../../../domain/interfaces/repositories/TicketRepository';
+import { Ticket } from '../../../domain/entities/Ticket';
+import { TicketSeat } from '../../../domain/entities/TicketSeat';
+import { DomainError } from '../../../domain/shared/errors/DomainError';
+
 
 const mapDbTicketToDomain = (row: any): Ticket => {
-  return new Ticket({
+  return Ticket.create({
     id: row.id,
     showtimeId: row.showtime_id,
     ticketNumber: row.ticket_number,
@@ -35,7 +36,7 @@ export class SupabaseTicketRepository implements TicketRepository {
       .eq('id', id)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('TICKET_FETCH_ERROR', error.message);
     }
     return mapDbTicketToDomain(data);
@@ -49,7 +50,7 @@ export class SupabaseTicketRepository implements TicketRepository {
       .eq('ticket_number', ticketNumber)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('TICKET_FETCH_ERROR', error.message);
     }
     return mapDbTicketToDomain(data);
@@ -63,7 +64,7 @@ export class SupabaseTicketRepository implements TicketRepository {
       .eq('external_code', externalCode)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('TICKET_FETCH_ERROR', error.message);
     }
     return mapDbTicketToDomain(data);
@@ -118,7 +119,7 @@ export class SupabaseTicketRepository implements TicketRepository {
   }
 
   async saveMany(tickets: Ticket[]): Promise<Ticket[]> {
-    if (tickets.length === 0) return [];
+    if (tickets.length === 0) {return [];}
     const supabase = getSupabaseClient();
     const plain = tickets.map((t) => t.toPlainObject());
     const { data, error } = await supabase
@@ -137,7 +138,7 @@ export class SupabaseTicketRepository implements TicketRepository {
       .from('tickets')
       .select('*', { count: 'exact', head: true })
       .eq('ticket_number', ticketNumber);
-    if (error) throw new DomainError('TICKET_EXISTS_ERROR', error.message);
+    if (error) {throw new DomainError('TICKET_EXISTS_ERROR', error.message);}
     return (count ?? 0) > 0;
   }
 
@@ -147,7 +148,7 @@ export class SupabaseTicketRepository implements TicketRepository {
       .from('tickets')
       .select('*', { count: 'exact', head: true })
       .eq('external_code', externalCode);
-    if (error) throw new DomainError('TICKET_EXISTS_ERROR', error.message);
+    if (error) {throw new DomainError('TICKET_EXISTS_ERROR', error.message);}
     return (count ?? 0) > 0;
   }
 }
@@ -165,7 +166,7 @@ export class SupabaseTicketSeatRepository {
       .eq('seat_code', seatCode)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('SEAT_FETCH_ERROR', error.message);
     }
     return new TicketSeat({
@@ -202,7 +203,7 @@ export class SupabaseTicketSeatRepository {
   }
 
   async saveMany(seats: TicketSeat[]): Promise<TicketSeat[]> {
-    if (seats.length === 0) return [];
+    if (seats.length === 0) {return [];}
     const supabase = getSupabaseClient();
     const plain = seats.map((s) => s.toPlainObject());
     const { data, error } = await supabase

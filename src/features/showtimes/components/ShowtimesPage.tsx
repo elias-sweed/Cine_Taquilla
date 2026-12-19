@@ -1,20 +1,20 @@
 import { useState, useCallback, useEffect } from 'react';
-import { Plus, Trash2, Edit3, XCircle, Search, Calendar, Clock, Film as FilmIcon, Layout as LayoutIcon } from 'lucide-react';
+import { Plus, Trash2, Edit3, XCircle, Search, Calendar, Film as FilmIcon, Layout as LayoutIcon } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
 import { useToast } from '@/shared/components/ui/toast';
-import { getSupabaseClient, isSupabaseConfigured } from '@/infrastructure/supabase/client';
+import { useAuth } from '@/shared/hooks/useAuth';
+import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseShowtimeRepository } from '@/infrastructure/repositories/supabase/SupabaseShowtimeRepository';
 import { SupabaseMovieRepository } from '@/infrastructure/repositories/supabase/SupabaseMovieRepository';
-import { SupabaseRoomRepository } from '@/infrastructure/repositories/supabase/SupabaseRoomRepository';
+
 
 export const ShowtimesPage = () => {
   const { showToast } = useToast();
+  const { session } = useAuth();
   const [showtimes, setShowtimes] = useState<any[]>([]);
   const [movies, setMovies] = useState<any[]>([]);
-  const [rooms, setRooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
@@ -31,7 +31,6 @@ export const ShowtimesPage = () => {
 
   const showtimeRepo = new SupabaseShowtimeRepository();
   const movieRepo = new SupabaseMovieRepository();
-  const roomRepo = new SupabaseRoomRepository();
 
   const loadData = useCallback(async () => {
     if (!isSupabaseConfigured()) {
@@ -40,27 +39,25 @@ export const ShowtimesPage = () => {
     }
     try {
       setLoading(true);
-      const [showtimesData, moviesData, roomsData] = await Promise.all([
+      const [showtimesData, moviesData] = await Promise.all([
         showtimeRepo.getAll(),
         movieRepo.getAll(),
-        roomRepo.getAll(),
       ]);
       setShowtimes(showtimesData);
       setMovies(moviesData);
-      setRooms(roomsData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al cargar funciones');
       showToast({ type: 'error', title: 'Error', message: 'No se pudieron cargar las funciones' });
     } finally {
       setLoading(false);
     }
-  }, [showtimeRepo, movieRepo, roomRepo, showToast]);
+  }, [showtimeRepo, movieRepo, showToast]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const movieId = formData.get('movie_id') as string;
@@ -73,37 +70,30 @@ export const ShowtimesPage = () => {
       return;
     }
 
-    // Obtener duración de la película para calcular end_time
     const movie = movies.find((m) => m.id === movieId);
     const durationMinutes = movie?.duration_minutes || 60;
 
     setFormLoading(true);
     try {
-      // Verificar conflicto de horarios antes de crear
       const conflict = await showtimeRepo.checkOverlap(roomId, showDate, showTime, durationMinutes);
       if (conflict.hasConflict) {
         showToast({
           type: 'error',
           title: 'Conflicto de horario',
-          message: `Ya existe una función en esta sala el ${showDate} a las ${conflict.conflictingShowtime?.show_time}`,
+          message: `Ya existe una función en esta sala el ${showDate} a las ${conflict.conflictingShowtime?.showTime}`,
         });
         return;
       }
 
-      // Calcular end_time
-      const [startHours, startMinutes] = showTime.split(':').map(Number);
-      const endMinutesTotal = startHours * 60 + startMinutes + durationMinutes;
-      const endHours = Math.floor(endMinutesTotal / 60);
-      const endMins = endMinutesTotal % 60;
-      const endTimeStr = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
-
-      await showtimeRepo.create({
-        movie_id: movieId,
-        room_id: roomId,
-        show_date: showDate,
-        show_time: showTime,
-        end_time: endTimeStr,
-      });
+      await showtimeRepo.create(
+        {
+          movieId,
+          roomId,
+          showDate,
+          showTime,
+        },
+        session?.userId ?? ''
+      );
       setOpenCreate(false);
       await loadData();
       showToast({ type: 'success', title: 'Función creada', message: 'La función se programó correctamente' });
@@ -114,9 +104,9 @@ export const ShowtimesPage = () => {
     }
   };
 
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingShowtime) return;
+    if (!editingShowtime) {return;}
 
     const formData = new FormData(e.currentTarget);
     const movieId = formData.get('movie_id') as string;
@@ -134,23 +124,17 @@ export const ShowtimesPage = () => {
         showToast({
           type: 'error',
           title: 'Conflicto de horario',
-          message: `Ya existe una función en esta sala el ${showDate} a las ${conflict.conflictingShowtime?.show_time}`,
+          message: `Ya existe una función en esta sala el ${showDate} a las ${conflict.conflictingShowtime?.showTime}`,
         });
         return;
       }
 
-      const [startHours, startMinutes] = showTime.split(':').map(Number);
-      const endMinutesTotal = startHours * 60 + startMinutes + durationMinutes;
-      const endHours = Math.floor(endMinutesTotal / 60);
-      const endMins = endMinutesTotal % 60;
-      const endTimeStr = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
-
-      await showtimeRepo.update(editingShowtime.id, {
-        movie_id: movieId,
-        room_id: roomId,
-        show_date: showDate,
-        show_time: showTime,
-        end_time: endTimeStr,
+      await showtimeRepo.update({
+        id: editingShowtime.id,
+        movieId,
+        roomId,
+        showDate,
+        showTime,
       });
       setOpenEdit(false);
       setEditingShowtime(null);
@@ -164,7 +148,7 @@ export const ShowtimesPage = () => {
   };
 
   const handleDelete = async () => {
-    if (!selectedShowtime) return;
+    if (!selectedShowtime) {return;}
     setDeleteLoading(true);
     try {
       await showtimeRepo.delete(selectedShowtime.id);

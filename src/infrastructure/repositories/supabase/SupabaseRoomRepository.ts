@@ -11,7 +11,7 @@ export class SupabaseRoomRepository {
         branches (name, code)
       `)
       .order('number');
-    if (error) throw new DomainError('ROOM_FETCH_ERROR', error.message);
+    if (error) {throw new DomainError('ROOM_FETCH_ERROR', error.message);}
     return data ?? [];
   }
 
@@ -26,7 +26,7 @@ export class SupabaseRoomRepository {
       .eq('id', id)
       .single();
     if (error) {
-      if (error.code === 'PGRST116') return null;
+      if (error.code === 'PGRST116') {return null;}
       throw new DomainError('ROOM_FETCH_ERROR', error.message);
     }
     return data;
@@ -56,13 +56,13 @@ export class SupabaseRoomRepository {
       .eq('id', id)
       .select()
       .single();
-    if (error) throw new DomainError('ROOM_UPDATE_ERROR', error.message);
+    if (error) {throw new DomainError('ROOM_UPDATE_ERROR', error.message);}
     return data;
   }
 
   async delete(id: string): Promise<void> {
     const supabase = getSupabaseClient();
     const { error } = await supabase.from('rooms').delete().eq('id', id);
-    if (error) throw new DomainError('ROOM_DELETE_ERROR', error.message);
+    if (error) {throw new DomainError('ROOM_DELETE_ERROR', error.message);}
   }
 }

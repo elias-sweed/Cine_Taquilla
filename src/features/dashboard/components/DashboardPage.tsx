@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Film, Layout, Ticket, Users, CheckCircle2, Building2 } from 'lucide-react';
+import { Film, Layout, Ticket, Users, CheckCircle2, Building2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { Skeleton } from '@/shared/components/states/Skeleton';
 import { EmptyState } from '@/shared/components/states/EmptyState';
 import { useAuth } from '@/shared/hooks/useAuth';
-import { getSupabaseClient, isSupabaseConfigured } from '@/infrastructure/supabase/client';
+import { getSupabaseClient } from '@/infrastructure/supabase/client';
 
 interface StatCardProps {
   title: string;
@@ -43,7 +43,7 @@ const StatCard = ({ title, value, icon, subtitle, trend }: StatCardProps) => {
 };
 
 export const DashboardPage = () => {
-  const { session, isConfigured } = useAuth();
+  const { isConfigured } = useAuth();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<{
     branches: number;

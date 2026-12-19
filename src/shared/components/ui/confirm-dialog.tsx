@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from './button';
 
@@ -30,7 +30,7 @@ export const ConfirmDialog = ({
     onOpenChange(false);
   }, [onConfirm, onOpenChange]);
 
-  if (!open) return null;
+  if (!open) {return null;}
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">

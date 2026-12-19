@@ -98,28 +98,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [configured, refreshSession, profileRepository, mapProfileToSession]);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    if (!configured) throw new Error(NOT_CONFIGURED_ERROR);
+    if (!configured) {throw new Error(NOT_CONFIGURED_ERROR);}
     const supabase = getSupabaseClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) {throw new Error(error.message);}
   }, [configured]);
 
   const signUp = useCallback(async (email: string, password: string, fullName: string) => {
-    if (!configured) throw new Error(NOT_CONFIGURED_ERROR);
+    if (!configured) {throw new Error(NOT_CONFIGURED_ERROR);}
     const supabase = getSupabaseClient();
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName } },
     });
-    if (error) throw new Error(error.message);
+    if (error) {throw new Error(error.message);}
   }, [configured]);
 
   const signOut = useCallback(async () => {
-    if (!configured) throw new Error(NOT_CONFIGURED_ERROR);
+    if (!configured) {throw new Error(NOT_CONFIGURED_ERROR);}
     const supabase = getSupabaseClient();
     const { error } = await supabase.auth.signOut();
-    if (error) throw new Error(error.message);
+    if (error) {throw new Error(error.message);}
     setSession(null);
   }, [configured]);
 

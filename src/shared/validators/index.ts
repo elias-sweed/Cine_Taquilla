@@ -1,3 +1,10 @@
+import {
+  loginSchema,
+  registerSchema,
+  ticketNumberSchema,
+  showtimeSchema,
+} from './schema';
+
 export {
   loginSchema,
   registerSchema,
