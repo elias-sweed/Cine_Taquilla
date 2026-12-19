@@ -105,6 +105,18 @@ Cobertura añadida:
 - La confianza mostrada es la del motor, nunca inventada; si un campo falta, se advierte y se pide revisión humana.
 - Si el OCR falla o no está disponible en runtime, la importación funciona igual con revisión y registro manual.
 
+### Validación contra comprobantes reales (`assets_ejemplo/`)
+
+Prueba de integración opt-in (`RUN_OCR_SAMPLES=1 npx vitest run src/test/ocr-samples.spec.ts`), resultado real:
+
+| Foto | Formato | Resultado |
+|---|---|---|
+| 1.jpg | App CineStar (online) | Foto en ángulo extremo: OCR ilegible → advertencias y revisión manual (no se rompe) |
+| 2.jpg | Correo (online) | Película, fecha `2026-12-18`, hora `18:10`, cliente y asiento `H9` (corrige `HO9`) |
+| 3.jpeg | Ticket físico TumiSoft | N° `03-B511-30851`, fecha de la **función** `2026-12-16` (no la de impresión) y hora de inicio `00:01` |
+
+Reglas del parser afinadas con estos casos: prioriza fechas/horas de la función sobre las de impresión, entiende hora 12h con am/pm (`11:20:pm` → `23:20`), meses abreviados (`18 dic, 2026`), `CANTIDAD (4)` con paréntesis, `BUTACAS SALA 01` (sala + asientos) y `RESERVAS`. Las confusiones OCR solo se corrigen cuando son inequívocas (`O→0`, `I/L→1`); lo dudoso se deja vacío para revisión.
+
 ## 9. Estado de integración con Supabase
 
 - Autenticación: real (Supabase Auth, sin registro público).
