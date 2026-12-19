@@ -1,5 +1,5 @@
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
-import { routes } from './routes';
+import { routes, homeRouteForRole } from './routes';
 import { LoginPage } from '@/features/authentication/components/LoginPage';
 import { NotFoundPage } from '@/shared/components/states/NotFoundPage';
 import { MainLayout } from '@/app/layouts/MainLayout';
@@ -13,16 +13,22 @@ import { MoviesPage } from '@/features/movies/components/MoviesPage';
 import { ShowtimesPage } from '@/features/showtimes/components/ShowtimesPage';
 import { PendingFeaturePage } from '@/shared/components/states/PendingFeaturePage';
 import { ProfilePage } from '@/features/users/components/ProfilePage';
+import { RegistroPage } from '@/features/registro/components/RegistroPage';
+import { TicketImportPage } from '@/features/ticket-import/components/TicketImportPage';
+import { OcrReviewPage } from '@/features/ocr-review/components/OcrReviewPage';
+import { AttendancePage } from '@/features/attendance/components/AttendancePage';
 
-// Redirige según el estado de autenticación real:
-// con sesión activa va al dashboard, sin sesión va al login.
+// Redirige según el estado de autenticación real y el rol del trabajador.
 const RootRedirect = () => {
   const { session, loading } = useAuth();
   if (loading) {
     return null;
   }
   return (
-    <Navigate to={session?.isAuthenticated ? routes.dashboard : routes.login} replace />
+    <Navigate
+      to={session?.isAuthenticated ? homeRouteForRole(session.role) : routes.login}
+      replace
+    />
   );
 };
 
@@ -48,8 +54,40 @@ const router = createBrowserRouter([
     ),
     children: [
       {
+        path: routes.registro,
+        element: (
+          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR']}>
+            <RegistroPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: routes.ticketImport,
+        element: (
+          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR']}>
+            <TicketImportPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: routes.ocrReview,
+        element: (
+          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR']}>
+            <OcrReviewPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: routes.attendance,
+        element: <AttendancePage />,
+      },
+      {
         path: routes.dashboard,
-        element: <DashboardPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <DashboardPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: routes.branches,
@@ -84,46 +122,6 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: routes.tickets,
-        element: (
-          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR']}>
-            <PendingFeaturePage module="Tickets" />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: routes.ticketImport,
-        element: (
-          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR']}>
-            <PendingFeaturePage module="Importación de tickets" />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: routes.ocrReview,
-        element: (
-          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR']}>
-            <PendingFeaturePage module="Revisión OCR" />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: routes.accessControl,
-        element: (
-          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'ACCESS_OPERATOR']}>
-            <PendingFeaturePage module="Control de acceso" />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: routes.attendance,
-        element: (
-          <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-            <PendingFeaturePage module="Asistencia" />
-          </ProtectedRoute>
-        ),
-      },
-      {
         path: routes.reports,
         element: (
           <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
@@ -146,6 +144,15 @@ const router = createBrowserRouter([
             <PendingFeaturePage module="Usuarios" />
           </ProtectedRoute>
         ),
+      },
+      // Rutas antiguas: se mantienen redirigidas para no romper enlaces
+      {
+        path: routes.tickets,
+        element: <Navigate to={routes.registro} replace />,
+      },
+      {
+        path: routes.accessControl,
+        element: <Navigate to={routes.attendance} replace />,
       },
     ],
   },

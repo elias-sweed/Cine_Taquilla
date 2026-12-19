@@ -2,19 +2,20 @@ import { NavLink } from 'react-router-dom';
 import { routes } from '@/app/router/routes';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
-  LayoutDashboard,
   Film,
   Layout,
   Ticket,
-  Scan,
+  TicketPlus,
+  ScanLine,
   FileText,
   Users,
   LogOut,
-  Shield,
   BarChart3,
   Building2,
-  User,
+  LayoutDashboard,
+  DoorOpen,
 } from 'lucide-react';
+
 interface NavItem {
   label: string;
   href: string;
@@ -22,20 +23,26 @@ interface NavItem {
   roles?: string[];
 }
 
-const navItems: NavItem[] = [
-  { label: 'Inicio', href: routes.dashboard, icon: <LayoutDashboard size={18} />, roles: ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR', 'ACCESS_OPERATOR'] },
-  { label: 'Sedes', href: routes.branches, icon: <Building2 size={18} />, roles: ['ADMIN'] },
-  { label: 'Salas', href: routes.rooms, icon: <Layout size={18} />, roles: ['ADMIN', 'SUPERVISOR'] },
-  { label: 'Películas', href: routes.movies, icon: <Film size={18} />, roles: ['ADMIN', 'SUPERVISOR'] },
-  { label: 'Funciones', href: routes.showtimes, icon: <Ticket size={18} />, roles: ['ADMIN', 'SUPERVISOR'] },
-  { label: 'Tickets', href: routes.tickets, icon: <Ticket size={18} />, roles: ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR'] },
-  { label: 'Importar tickets', href: routes.ticketImport, icon: <FileText size={18} />, roles: ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR'] },
-  { label: 'Revisión OCR', href: routes.ocrReview, icon: <Shield size={18} />, roles: ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR'] },
-  { label: 'Control de acceso', href: routes.accessControl, icon: <Scan size={18} />, roles: ['ADMIN', 'SUPERVISOR', 'ACCESS_OPERATOR'] },
-  { label: 'Asistencia', href: routes.attendance, icon: <BarChart3 size={18} />, roles: ['ADMIN', 'SUPERVISOR'] },
-  { label: 'Reportes', href: routes.reports, icon: <FileText size={18} />, roles: ['ADMIN', 'SUPERVISOR'] },
-  { label: 'Mi perfil', href: routes.profile, icon: <User size={18} />, roles: ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR', 'ACCESS_OPERATOR'] },
-  { label: 'Usuarios', href: routes.users, icon: <Users size={18} />, roles: ['ADMIN'] },
+const ALL_ROLES = ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR', 'ACCESS_OPERATOR'];
+const TAQUILLA_ROLES = ['ADMIN', 'SUPERVISOR', 'TICKET_OPERATOR'];
+
+/** Navegación operativa: solo lo que el trabajador necesita. */
+const operationalItems: NavItem[] = [
+  { label: 'Registro de entradas', href: routes.registro, icon: <TicketPlus size={18} />, roles: TAQUILLA_ROLES },
+  { label: 'Entradas online', href: routes.ticketImport, icon: <FileText size={18} />, roles: TAQUILLA_ROLES },
+  { label: 'Revisión OCR', href: routes.ocrReview, icon: <ScanLine size={18} />, roles: TAQUILLA_ROLES },
+  { label: 'Asistencia y conteo', href: routes.attendance, icon: <DoorOpen size={18} />, roles: ALL_ROLES },
+];
+
+/** Configuración técnica: fuera del flujo operativo, solo ADMIN. */
+const adminItems: NavItem[] = [
+  { label: 'Panel', href: routes.dashboard, icon: <LayoutDashboard size={18} /> },
+  { label: 'Sedes', href: routes.branches, icon: <Building2 size={18} /> },
+  { label: 'Salas', href: routes.rooms, icon: <Layout size={18} /> },
+  { label: 'Películas', href: routes.movies, icon: <Film size={18} /> },
+  { label: 'Funciones', href: routes.showtimes, icon: <Ticket size={18} /> },
+  { label: 'Reportes', href: routes.reports, icon: <BarChart3 size={18} /> },
+  { label: 'Usuarios', href: routes.users, icon: <Users size={18} /> },
 ];
 
 const roleLabels: Record<string, string> = {
@@ -48,15 +55,29 @@ const roleLabels: Record<string, string> = {
 export const Sidebar = () => {
   const { session, signOut } = useAuth();
 
-  const visibleItems = navItems.filter((item) => {
-    if (!item.roles) {return true;}
-    if (!session) {return false;}
-    return item.roles.includes(session.role);
-  });
-
   if (!session) {
     return null;
   }
+
+  const canSee = (item: NavItem): boolean => {
+    if (!item.roles) {
+      return true;
+    }
+    return item.roles.includes(session.role);
+  };
+
+  const isAdmin = session.role === 'ADMIN';
+
+  const renderItem = (item: NavItem) => (
+    <NavLink
+      key={item.href}
+      to={item.href}
+      className={({ isActive }) => `nav-item ${isActive ? 'nav-item-active' : ''}`}
+    >
+      {item.icon}
+      {item.label}
+    </NavLink>
+  );
 
   return (
     <aside className="hidden lg:flex w-64 flex-col border-r border-cinema-secondary/20 bg-cinema-card">
@@ -71,25 +92,24 @@ export const Sidebar = () => {
           Control de taquilla
         </p>
       </div>
-      <nav className="flex-1 p-2 space-y-1">
-        {visibleItems.map((item) => (
-          <NavLink
-            key={item.href}
-            to={item.href}
-            className={({ isActive }) =>
-              `nav-item ${isActive ? 'nav-item-active' : ''}`
-            }
-            end={item.href === routes.dashboard}
-          >
-            {item.icon}
-            {item.label}
-          </NavLink>
-        ))}
+
+      <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+        {operationalItems.filter(canSee).map(renderItem)}
+
+        {isAdmin && (
+          <>
+            <div className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-cinema-secondary/70">
+              Configuración
+            </div>
+            {adminItems.map(renderItem)}
+          </>
+        )}
       </nav>
+
       <div className="p-4 border-t border-cinema-secondary/10">
         <div className="flex items-center gap-2 px-3 py-2 text-xs text-cinema-secondary">
           <span className="w-2 h-2 rounded-full bg-cinema-success" />
-          <span>{session.email}</span>
+          <span className="truncate">{session.email}</span>
         </div>
         <div className="text-xs font-medium text-cinema-secondary px-3 mb-3 uppercase tracking-wider">
           {roleLabels[session.role] ?? session.role}

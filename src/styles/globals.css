@@ -54,3 +54,80 @@
     @apply bg-cinema-dark/80 backdrop-blur-md border border-cinema-secondary/10;
   }
 }
+
+/* ============================================
+   Animaciones CineControl
+   CSS puro: sin librerías pesadas.
+   Todas respetan prefers-reduced-motion.
+   ============================================ */
+
+@keyframes cc-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cc-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes cc-dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
+@keyframes cc-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cc-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes cc-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cc-text-shimmer {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes cc-progress-stripes {
+  0% { background-position: 0 0; }
+  100% { background-position: 24px 0; }
+}
+
+.cc-spin { animation: cc-spin 0.9s linear infinite; }
+.cc-shimmer {
+  background: linear-gradient(90deg, rgba(100,116,139,0.10) 25%, rgba(100,116,139,0.25) 37%, rgba(100,116,139,0.10) 63%);
+  background-size: 200% 100%;
+  animation: cc-shimmer 1.4s ease infinite;
+}
+.cc-dot { animation: cc-dot-bounce 1.2s ease-in-out infinite; }
+.cc-pop { animation: cc-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.cc-ring { animation: cc-ring 1.4s ease-out infinite; }
+.cc-fade-up { animation: cc-fade-up 0.3s ease-out both; }
+.cc-text-shimmer {
+  background: linear-gradient(90deg, #94a3b8 25%, #ffffff 50%, #94a3b8 75%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cc-text-shimmer 2.2s linear infinite;
+}
+.cc-progress-stripes {
+  background-image: linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.15) 75%, transparent 75%, transparent);
+  background-size: 24px 24px;
+  animation: cc-progress-stripes 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-spin, .cc-shimmer, .cc-dot, .cc-pop, .cc-ring, .cc-fade-up, .cc-text-shimmer, .cc-progress-stripes {
+    animation: none;
+  }
+  .cc-shimmer { background: rgba(100, 116, 139, 0.18); }
+}

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { useToast } from '@/shared/components/ui/toast';
 import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseBranchRepository } from '@/infrastructure/repositories/supabase/SupabaseBranchRepository';
+import type { BranchRow } from '@/infrastructure/repositories/supabase/SupabaseBranchRepository';
 import type {
   BranchDTO,
   CreateBranchInput,
@@ -139,12 +140,12 @@ export function useBranches(): UseBranchesReturn {
   };
 }
 
-const mapRowToBranchDTO = (row: any): BranchDTO => ({
+const mapRowToBranchDTO = (row: BranchRow): BranchDTO => ({
   id: row.id,
   name: row.name,
   code: row.code,
   address: row.address ?? null,
-  isActive: row.is_active,
+  isActive: row.is_active ?? true,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });

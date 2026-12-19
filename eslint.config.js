@@ -19,7 +19,8 @@ export default tseslint.config(
       },
     },
     rules: {
-      'no-unused-vars': 'warn',
+      // La regla base no entiende TypeScript; se usa la versión del plugin
+      'no-unused-vars': 'off',
       'no-console': 'warn',
       'no-debugger': 'warn',
       'eqeqeq': 'error',

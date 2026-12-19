@@ -8,9 +8,22 @@ interface BiometricSettingsProps {
   userId: string;
 }
 
+interface StoredCredential {
+  id: string;
+  name?: string;
+  device_type?: string;
+  last_used_at?: string | null;
+}
+
+interface RegistrationOptions {
+  challenge: string | Uint8Array;
+  user: { id: string | Uint8Array; [key: string]: unknown };
+  [key: string]: unknown;
+}
+
 export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
   const { showToast } = useToast();
-  const [credentials, setCredentials] = useState<any[]>([]);
+  const [credentials, setCredentials] = useState<StoredCredential[]>([]);
   const [loading, setLoading] = useState(true);
   const [configuring, setConfiguring] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -68,17 +81,19 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
         throw new Error(errorData.error || 'Error al iniciar registro');
       }
 
-      const options = await response.json();
+      const options = (await response.json()) as RegistrationOptions;
 
       // Convertir challenge
-      const challenge = base64urlToUint8Array(options.challenge);
+      const challenge = base64urlToUint8Array(options.challenge as string);
       options.challenge = challenge;
-      options.user.id = base64urlToUint8Array(options.user.id);
+      options.user.id = base64urlToUint8Array(options.user.id as string);
 
       // Solicitar creación de credencial biométrica
+      /* eslint-disable @typescript-eslint/no-explicit-any */
       const credential = await (navigator.credentials as any).create({
         publicKey: options,
       });
+      /* eslint-enable @typescript-eslint/no-explicit-any */
 
       // Enviar al servidor para almacenar la clave pública
       const finishResponse = await fetch(`${supabaseUrl}/functions/v1/webauthn-register`, {
@@ -218,7 +233,7 @@ export const BiometricSettings = ({ userId }: BiometricSettingsProps) => {
                   <div>
                     <h4 className="font-medium text-white">{cred.name}</h4>
                     <p className="text-xs text-cinema-secondary">
-                      {deviceTypeLabels[cred.device_type] || cred.device_type} •
+                      {deviceTypeLabels[cred.device_type ?? ''] || cred.device_type || 'Dispositivo'} •
                       {cred.last_used_at ? new Date(cred.last_used_at).toLocaleDateString('es-PE') : 'Nunca usado'}
                     </p>
                   </div>

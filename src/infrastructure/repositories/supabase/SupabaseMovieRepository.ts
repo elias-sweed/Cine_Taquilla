@@ -1,18 +1,44 @@
 import { getSupabaseClient } from '../../supabase/client';
 import { DomainError } from '../../../domain/shared/errors/DomainError';
 
+export interface MovieRow {
+  id: string;
+  title: string;
+  original_title: string | null;
+  duration_minutes: number | null;
+  classification: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MovieInsert {
+  title: string;
+  original_title?: string | null;
+  duration_minutes?: number | null;
+  classification?: string | null;
+}
+
+export interface MovieUpdate {
+  title?: string;
+  original_title?: string | null;
+  duration_minutes?: number | null;
+  classification?: string | null;
+  is_active?: boolean;
+}
+
 export class SupabaseMovieRepository {
-  async getAll(): Promise<any[]> {
+  async getAll(): Promise<MovieRow[]> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('movies')
       .select('*')
       .order('title');
     if (error) {throw new DomainError('MOVIE_FETCH_ERROR', error.message);}
-    return data ?? [];
+    return (data ?? []) as MovieRow[];
   }
 
-  async getById(id: string): Promise<any | null> {
+  async getById(id: string): Promise<MovieRow | null> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('movies')
@@ -23,10 +49,10 @@ export class SupabaseMovieRepository {
       if (error.code === 'PGRST116') {return null;}
       throw new DomainError('MOVIE_FETCH_ERROR', error.message);
     }
-    return data;
+    return data as MovieRow;
   }
 
-  async create(movie: any): Promise<any> {
+  async create(movie: MovieInsert): Promise<MovieRow> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('movies')
@@ -34,10 +60,10 @@ export class SupabaseMovieRepository {
       .select()
       .single();
     if (error) {throw new DomainError('MOVIE_CREATE_ERROR', error.message);}
-    return data;
+    return data as MovieRow;
   }
 
-  async update(id: string, updates: any): Promise<any> {
+  async update(id: string, updates: MovieUpdate): Promise<MovieRow> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('movies')
@@ -46,7 +72,7 @@ export class SupabaseMovieRepository {
       .select()
       .single();
     if (error) {throw new DomainError('MOVIE_UPDATE_ERROR', error.message);}
-    return data;
+    return data as MovieRow;
   }
 
   async delete(id: string): Promise<void> {

@@ -1,18 +1,41 @@
 import { getSupabaseClient } from '../../supabase/client';
 import { DomainError } from '../../../domain/shared/errors/DomainError';
 
+export interface BranchRow {
+  id: string;
+  name: string;
+  code: string;
+  address: string | null;
+  is_active?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BranchInsert {
+  name: string;
+  code: string;
+  address?: string | null;
+}
+
+export interface BranchUpdate {
+  name?: string;
+  code?: string;
+  address?: string | null;
+  is_active?: boolean;
+}
+
 export class SupabaseBranchRepository {
-  async getAll(): Promise<any[]> {
+  async getAll(): Promise<BranchRow[]> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('branches')
       .select('*')
       .order('name');
     if (error) {throw new DomainError('BRANCH_FETCH_ERROR', error.message);}
-    return data ?? [];
+    return (data ?? []) as BranchRow[];
   }
 
-  async getById(id: string): Promise<any | null> {
+  async getById(id: string): Promise<BranchRow | null> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('branches')
@@ -23,10 +46,10 @@ export class SupabaseBranchRepository {
       if (error.code === 'PGRST116') {return null;}
       throw new DomainError('BRANCH_FETCH_ERROR', error.message);
     }
-    return data;
+    return data as BranchRow;
   }
 
-  async create(branch: any): Promise<any> {
+  async create(branch: BranchInsert): Promise<BranchRow> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('branches')
@@ -39,10 +62,10 @@ export class SupabaseBranchRepository {
       }
       throw new DomainError('BRANCH_CREATE_ERROR', error.message);
     }
-    return data;
+    return data as BranchRow;
   }
 
-  async update(id: string, updates: any): Promise<any> {
+  async update(id: string, updates: BranchUpdate): Promise<BranchRow> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('branches')
@@ -51,7 +74,7 @@ export class SupabaseBranchRepository {
       .select()
       .single();
     if (error) {throw new DomainError('BRANCH_UPDATE_ERROR', error.message);}
-    return data;
+    return data as BranchRow;
   }
 
   async delete(id: string): Promise<void> {

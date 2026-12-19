@@ -54,17 +54,21 @@ export const BiometricLogin = ({ onSuccess }: BiometricLoginProps) => {
         throw new Error(errorData.error || 'Error al iniciar autenticación biométrica');
       }
 
-      const options = await response.json();
+      const options = (await response.json()) as {
+        challenge: string | Uint8Array;
+        allowCredentials?: Array<{ id: string | Uint8Array; [key: string]: unknown }>;
+        [key: string]: unknown;
+      };
 
       // Convertir challenge de base64url a Uint8Array
-      const challenge = base64urlToUint8Array(options.challenge);
+      const challenge = base64urlToUint8Array(options.challenge as string);
       options.challenge = challenge;
 
       // Convertir allowCredentials IDs
       if (options.allowCredentials) {
-        options.allowCredentials = options.allowCredentials.map((cred: any) => ({
+        options.allowCredentials = options.allowCredentials.map((cred) => ({
           ...cred,
-          id: base64urlToUint8Array(cred.id),
+          id: base64urlToUint8Array(cred.id as string),
         }));
       }
 

@@ -57,7 +57,15 @@ export class SupabaseProfileRepository implements ProfileRepository {
   }
 }
 
-const mapDbProfile = (row: any): Profile => ({
+interface ProfileDbRow {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: string;
+  is_active: boolean;
+}
+
+const mapDbProfile = (row: ProfileDbRow): Profile => ({
   id: row.id,
   email: row.email,
   fullName: row.full_name,

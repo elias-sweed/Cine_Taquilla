@@ -1,6 +1,6 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { routes } from '@/app/router/routes';
+import { homeRouteForRole } from '@/app/router/routes';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@/shared/validators/schema';
@@ -9,7 +9,7 @@ import { Input } from '@/shared/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/shared/components/ui/card';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { Mail, Lock, Eye, EyeOff, Film } from 'lucide-react';
-import { BiometricLogin } from './BiometricLogin';
+import { BouncingDots, SpinnerArc, TextShimmer } from '@/shared/components/animations';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
@@ -17,25 +17,32 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
-  const handleBiometricSuccess = useCallback(() => {
-    navigate(routes.dashboard);
-  }, [navigate]);
+  const [welcome, setWelcome] = useState(false);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
-  // Redirigir al dashboard si ya hay una sesión activa (después del render)
+  // Tras autenticarse: ir a la pantalla de trabajo según el rol
   useEffect(() => {
     if (session?.isAuthenticated) {
-      navigate(routes.dashboard);
+      navigate(homeRouteForRole(session.role), { replace: true });
     }
   }, [session, navigate]);
 
-  if (session?.isAuthenticated) {
-    return null;
+  if (session?.isAuthenticated || welcome) {
+    // Transición breve de bienvenida mientras la sesión se propaga
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cinema-dark">
+        <div className="w-12 h-12 rounded-xl bg-cinema-primary flex items-center justify-center text-white cc-pop">
+          <Film size={24} />
+        </div>
+        <TextShimmer text="CineControl" className="text-xl" />
+        <p className="text-sm text-cinema-secondary">Preparando tu espacio de trabajo</p>
+        <BouncingDots />
+      </div>
+    );
   }
 
   const onSubmit = async (data: LoginInput) => {
@@ -43,10 +50,9 @@ export const LoginPage = () => {
     setError(null);
     try {
       await signIn(data.email, data.password);
+      setWelcome(true);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Error al iniciar sesión'
-      );
+      setError(err instanceof Error ? err.message : 'Error al iniciar sesión');
     } finally {
       setLoading(false);
     }
@@ -72,7 +78,7 @@ export const LoginPage = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-cinema-dark px-4">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md cc-fade-up">
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-xl bg-cinema-primary flex items-center justify-center text-white mx-auto mb-4">
             <Film size={24} />
@@ -96,21 +102,20 @@ export const LoginPage = () => {
                 {error}
               </div>
             )}
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-5"
-            >
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-cinema-secondary">
+                <label className="text-sm font-medium text-cinema-secondary" htmlFor="login-email">
                   Correo electrónico
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cinema-secondary" />
                   <Input
+                    id="login-email"
                     {...form.register('email')}
                     type="email"
                     placeholder="correo@cine.com"
-                    className="pl-10 bg-cinema-dark border-cinema-secondary/50 text-white placeholder-cinema-secondary/50 focus:border-cinema-primary focus:ring-cinema-primary/20"
+                    autoComplete="email"
+                    className="h-12 pl-10 bg-cinema-dark border-cinema-secondary/50 text-white placeholder-cinema-secondary/50 focus:border-cinema-primary focus:ring-cinema-primary/20"
                   />
                 </div>
                 {form.formState.errors.email && (
@@ -120,21 +125,24 @@ export const LoginPage = () => {
                 )}
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-cinema-secondary">
+                <label className="text-sm font-medium text-cinema-secondary" htmlFor="login-password">
                   Contraseña
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cinema-secondary" />
                   <Input
+                    id="login-password"
                     {...form.register('password')}
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
-                    className="pl-10 bg-cinema-dark border-cinema-secondary/50 text-white placeholder-cinema-secondary/50 focus:border-cinema-primary focus:ring-cinema-primary/20"
+                    autoComplete="current-password"
+                    className="h-12 pl-10 bg-cinema-dark border-cinema-secondary/50 text-white placeholder-cinema-secondary/50 focus:border-cinema-primary focus:ring-cinema-primary/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-cinema-secondary hover:text-white"
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -147,10 +155,10 @@ export const LoginPage = () => {
               </div>
               <Button
                 type="submit"
-                className="w-full bg-cinema-primary hover:bg-cinema-primary/90 text-white"
+                className="w-full h-12 bg-cinema-primary hover:bg-cinema-primary/90 text-white"
                 disabled={loading}
               >
-                {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+                {loading ? <SpinnerArc size={18} /> : 'Iniciar sesión'}
               </Button>
             </form>
           </CardContent>
@@ -162,19 +170,6 @@ export const LoginPage = () => {
             </div>
           </div>
         </Card>
-
-        <div className="mt-8">
-          <div className="relative flex items-center justify-center">
-            <div className="flex-1 border-t border-cinema-secondary/20"></div>
-            <span className="px-4 text-xs font-medium text-cinema-secondary bg-cinema-dark">
-              O acceder con
-            </span>
-            <div className="flex-1 border-t border-cinema-secondary/20"></div>
-          </div>
-          <div className="mt-4">
-            <BiometricLogin onSuccess={handleBiometricSuccess} />
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -5,19 +5,20 @@ import { Input } from '@/shared/components/ui/input';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
 import { useToast } from '@/shared/components/ui/toast';
 import { SupabaseRoomRepository } from '@/infrastructure/repositories/supabase/SupabaseRoomRepository';
+import type { RoomRow } from '@/infrastructure/repositories/supabase/SupabaseRoomRepository';
 import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 
 export const RoomsPage = () => {
   const { showToast } = useToast();
-  const [rooms, setRooms] = useState<any[]>([]);
+  const [rooms, setRooms] = useState<RoomRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [selectedRoom, setSelectedRoom] = useState<any | null>(null);
-  const [editingRoom, setEditingRoom] = useState<any | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<RoomRow | null>(null);
+  const [editingRoom, setEditingRoom] = useState<RoomRow | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 

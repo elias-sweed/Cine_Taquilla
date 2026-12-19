@@ -8,21 +8,22 @@ import { useAuth } from '@/shared/hooks/useAuth';
 import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseShowtimeRepository } from '@/infrastructure/repositories/supabase/SupabaseShowtimeRepository';
 import { SupabaseMovieRepository } from '@/infrastructure/repositories/supabase/SupabaseMovieRepository';
-
+import type { MovieRow } from '@/infrastructure/repositories/supabase/SupabaseMovieRepository';
+import type { ShowtimeDTO } from '@/application/shared/types/CinemaTypes';
 
 export const ShowtimesPage = () => {
   const { showToast } = useToast();
   const { session } = useAuth();
-  const [showtimes, setShowtimes] = useState<any[]>([]);
-  const [movies, setMovies] = useState<any[]>([]);
+  const [showtimes, setShowtimes] = useState<ShowtimeDTO[]>([]);
+  const [movies, setMovies] = useState<MovieRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [selectedShowtime, setSelectedShowtime] = useState<any | null>(null);
-  const [editingShowtime, setEditingShowtime] = useState<any | null>(null);
+  const [selectedShowtime, setSelectedShowtime] = useState<ShowtimeDTO | null>(null);
+  const [editingShowtime, setEditingShowtime] = useState<ShowtimeDTO | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDate, setFilterDate] = useState('');
@@ -164,12 +165,12 @@ export const ShowtimesPage = () => {
   };
 
   const filteredShowtimes = showtimes.filter((s) => {
-    const matchDate = !filterDate || s.show_date === filterDate;
-    const matchRoom = !filterRoom || s.room_id === filterRoom;
-    const matchMovie = !filterMovie || s.movie_id === filterMovie;
+    const matchDate = !filterDate || s.showDate === filterDate;
+    const matchRoom = !filterRoom || (s.roomNumber ?? '').toLowerCase().includes(filterRoom.toLowerCase());
+    const matchMovie = !filterMovie || (s.movieTitle ?? '').toLowerCase().includes(filterMovie.toLowerCase());
     const matchSearch =
-      s.movies?.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.rooms?.number.toLowerCase().includes(searchTerm.toLowerCase());
+      (s.movieTitle ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (s.roomNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchDate && matchRoom && matchMovie && matchSearch;
   });
 
@@ -266,20 +267,20 @@ export const ShowtimesPage = () => {
             ) : (
               filteredShowtimes.map((s) => (
                 <tr key={s.id} className="border-b border-cinema-secondary/5 hover:bg-cinema-secondary/5 transition-colors">
-                  <td className="py-4 font-medium text-white">{s.movies?.title || '-'}</td>
-                  <td className="py-4 text-cinema-secondary">{s.rooms?.number || '-'}</td>
-                  <td className="py-4 text-cinema-secondary">{s.show_date}</td>
-                  <td className="py-4 text-cinema-secondary">{s.show_time}</td>
-                  <td className="py-4 text-cinema-secondary">{s.end_time || '-'}</td>
+                  <td className="py-4 font-medium text-white">{s.movieTitle || '-'}</td>
+                  <td className="py-4 text-cinema-secondary">{s.roomNumber || '-'}</td>
+                  <td className="py-4 text-cinema-secondary">{s.showDate}</td>
+                  <td className="py-4 text-cinema-secondary">{s.showTime}</td>
+                  <td className="py-4 text-cinema-secondary">{s.endTime || '-'}</td>
                   <td className="py-4">
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                        s.is_active
+                        s.isActive
                           ? 'bg-cinema-success/10 text-cinema-success border border-cinema-success/20'
                           : 'bg-cinema-error/10 text-cinema-error border border-cinema-error/20'
                       }`}
                     >
-                      {s.is_active ? 'Activa' : 'Inactiva'}
+                      {s.isActive ? 'Activa' : 'Inactiva'}
                     </span>
                   </td>
                   <td className="py-4 text-right">
@@ -340,19 +341,19 @@ export const ShowtimesPage = () => {
           <form onSubmit={handleUpdate} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium text-cinema-secondary">Película</label>
-              <Input name="movie_id" defaultValue={editingShowtime?.movie_id} required />
+              <Input name="movie_id" defaultValue={editingShowtime?.movieId} required />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-cinema-secondary">Sala</label>
-              <Input name="room_id" defaultValue={editingShowtime?.room_id} required />
+              <Input name="room_id" defaultValue={editingShowtime?.roomId} required />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-cinema-secondary">Fecha de función</label>
-              <Input name="show_date" type="date" defaultValue={editingShowtime?.show_date} required />
+              <Input name="show_date" type="date" defaultValue={editingShowtime?.showDate} required />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-cinema-secondary">Hora de inicio</label>
-              <Input name="show_time" type="time" defaultValue={editingShowtime?.show_time} required />
+              <Input name="show_time" type="time" defaultValue={editingShowtime?.showTime} required />
             </div>
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={() => setOpenEdit(false)} disabled={formLoading}>Cancelar</Button>
@@ -366,7 +367,7 @@ export const ShowtimesPage = () => {
         open={openDelete}
         onOpenChange={setOpenDelete}
         title="Eliminar función"
-        description={`¿Está seguro de que desea eliminar la función "${selectedShowtime?.movies?.title}"? Esta acción no se puede deshacer.`}
+        description={`¿Está seguro de que desea eliminar la función "${selectedShowtime?.movieTitle}"? Esta acción no se puede deshacer.`}
         confirmLabel="Eliminar"
         cancelLabel="Cancelar"
         variant="destructive"

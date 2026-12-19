@@ -5,19 +5,20 @@ import { Input } from '@/shared/components/ui/input';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
 import { useToast } from '@/shared/components/ui/toast';
 import { SupabaseMovieRepository } from '@/infrastructure/repositories/supabase/SupabaseMovieRepository';
+import type { MovieRow } from '@/infrastructure/repositories/supabase/SupabaseMovieRepository';
 import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 
 export const MoviesPage = () => {
   const { showToast } = useToast();
-  const [movies, setMovies] = useState<any[]>([]);
+  const [movies, setMovies] = useState<MovieRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [selectedMovie, setSelectedMovie] = useState<any | null>(null);
-  const [editingMovie, setEditingMovie] = useState<any | null>(null);
+  const [selectedMovie, setSelectedMovie] = useState<MovieRow | null>(null);
+  const [editingMovie, setEditingMovie] = useState<MovieRow | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 

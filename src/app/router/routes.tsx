@@ -1,6 +1,7 @@
 export const routes = {
   root: '/',
   login: '/login',
+  registro: '/registro',
   dashboard: '/dashboard',
   branches: '/branches',
   rooms: '/rooms',
@@ -17,3 +18,11 @@ export const routes = {
   notFound: '/not-found',
   config: '/config',
 } as const;
+
+/** Pantalla de trabajo inicial según el rol del trabajador. */
+export const homeRouteForRole = (role?: string): string => {
+  if (role === 'ACCESS_OPERATOR') {
+    return routes.attendance;
+  }
+  return routes.registro;
+};

@@ -1,38 +1,64 @@
 import { getSupabaseClient } from '../../supabase/client';
 import { DomainError } from '../../../domain/shared/errors/DomainError';
 
+export interface RoomRow {
+  id: string;
+  branch_id: string;
+  number: string;
+  name: string | null;
+  capacity: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  branches?: { name: string; code: string } | null;
+}
+
+export interface RoomInsert {
+  branch_id: string;
+  number: string;
+  name?: string | null;
+  capacity: number;
+}
+
+export interface RoomUpdate {
+  branch_id?: string;
+  number?: string;
+  name?: string | null;
+  capacity?: number;
+  is_active?: boolean;
+}
+
+const ROOM_SELECT = `
+  *,
+  branches (name, code)
+`;
+
 export class SupabaseRoomRepository {
-  async getAll(): Promise<any[]> {
+  async getAll(): Promise<RoomRow[]> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('rooms')
-      .select(`
-        *,
-        branches (name, code)
-      `)
+      .select(ROOM_SELECT)
       .order('number');
     if (error) {throw new DomainError('ROOM_FETCH_ERROR', error.message);}
-    return data ?? [];
+    return (data ?? []) as RoomRow[];
   }
 
-  async getById(id: string): Promise<any | null> {
+  async getById(id: string): Promise<RoomRow | null> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('rooms')
-      .select(`
-        *,
-        branches (name, code)
-      `)
+      .select(ROOM_SELECT)
       .eq('id', id)
       .single();
     if (error) {
       if (error.code === 'PGRST116') {return null;}
       throw new DomainError('ROOM_FETCH_ERROR', error.message);
     }
-    return data;
+    return data as RoomRow;
   }
 
-  async create(room: any): Promise<any> {
+  async create(room: RoomInsert): Promise<RoomRow> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('rooms')
@@ -45,10 +71,10 @@ export class SupabaseRoomRepository {
       }
       throw new DomainError('ROOM_CREATE_ERROR', error.message);
     }
-    return data;
+    return data as RoomRow;
   }
 
-  async update(id: string, updates: any): Promise<any> {
+  async update(id: string, updates: RoomUpdate): Promise<RoomRow> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('rooms')
@@ -57,7 +83,7 @@ export class SupabaseRoomRepository {
       .select()
       .single();
     if (error) {throw new DomainError('ROOM_UPDATE_ERROR', error.message);}
-    return data;
+    return data as RoomRow;
   }
 
   async delete(id: string): Promise<void> {

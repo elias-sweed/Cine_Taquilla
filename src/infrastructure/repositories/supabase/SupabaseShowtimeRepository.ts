@@ -209,11 +209,16 @@ export class SupabaseShowtimeRepository {
     const { data, error } = await query;
     if (error) {throw new DomainError('SHOWTIME_CONFLICT_ERROR', error.message);}
 
-    const showtimes = (data ?? []) as any[];
+    interface OverlapRow {
+      id: string;
+      show_time: string | null;
+      movies?: { duration_minutes: number | null; title: string | null } | null;
+    }
+    const showtimes = (data ?? []) as OverlapRow[];
 
     for (const existing of showtimes) {
-      const existingDuration = (existing as any).movies?.duration_minutes ?? 60;
-      const parts = ((existing as any).show_time || '').split(':');
+      const existingDuration = existing.movies?.duration_minutes ?? 60;
+      const parts = (existing.show_time || '').split(':');
       const existingStartHours = Number(parts[0]) || 0;
       const existingStartMinutes = Number(parts[1]) || 0;
       const existingStartTotal = existingStartHours * 60 + existingStartMinutes;
@@ -223,10 +228,10 @@ export class SupabaseShowtimeRepository {
         return {
           hasConflict: true,
           conflictingShowtime: {
-            id: (existing as any).id,
-            movieId: ((existing as any).movies?.title ?? ''),
+            id: existing.id,
+            movieId: existing.movies?.title ?? '',
             showDate,
-            showTime: (existing as any).show_time,
+            showTime: existing.show_time ?? '',
           } as unknown as ShowtimeDTO,
         };
       }
