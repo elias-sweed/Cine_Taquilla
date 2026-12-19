@@ -1,4 +1,1 @@
-export const MoviesModule = {
-  name: 'movies',
-  status: 'pending',
-};
+export { MoviesPage } from './components/MoviesPage';

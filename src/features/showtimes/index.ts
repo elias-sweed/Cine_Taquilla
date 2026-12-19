@@ -1,4 +1,1 @@
-export const ShowtimesModule = {
-  name: 'showtimes',
-  status: 'pending',
-};
+export { ShowtimesPage } from './components/ShowtimesPage';

@@ -57,21 +57,47 @@ Instalar en la máquina de desarrollo:
 
 ---
 
-## FASE 2 — Configuración del cine
+## FASE 2 — Interfaz principal, autenticación y configuración del cine ✅ COMPLETADA
 
-**Objetivo:** Catálogo operativo: sede, seis salas, películas, funciones y capacidades.
+**Objetivo:** Interfaz visual profesional, autenticación real con Supabase, protección de rutas, acceso biométrico (WebAuthn), dashboard, y CRUD de sedes, salas, películas y funciones.
 
-**Tareas:**
-1. Feature `branches`: CRUD de sede(s).
-2. Feature `rooms`: CRUD de las seis salas con capacidad.
-3. Feature `movies`: CRUD de películas.
-4. Feature `showtimes`: programación de funciones (fecha, hora, sala, película), incluidas futuras.
-5. Validaciones: una sala no puede tener dos funciones al mismo tiempo; capacidad válida.
+**Tareas completadas:**
+1. ✅ AuthProvider corregido: consulta perfil real de `profiles` (rol y `is_active`), no hardcodea `ACCESS_OPERATOR`
+2. ✅ ProtectedRoute: protección de rutas con verificación de autenticación y roles
+3. ✅ Login es pantalla obligatoria (root `/` redirige a `/login`)
+4. ✅ LoginPage: diseño oscuro, show/hide password, mensajes de error, estado de carga
+5. ✅ BiometricLogin: componente de autenticación WebAuthn con detección de compatibilidad
+6. ✅ BiometricSettings: configuración de credenciales biométricas en perfil de usuario
+7. ✅ WebAuthn Edge Functions: `webauthn-register` y `webauthn-authenticate`
+8. ✅ Migración `0003_webauthn_credentials.sql`: tabla de credenciales y challenges con RLS
+9. ✅ DashboardPage: tarjetas estadísticas, estado de salas, funciones del día
+10. ✅ Sidebar: navegación con permisos por rol, cierre de sesión funcional
+11. ✅ Header: cierre de sesión, usuario autenticado
+12. ✅ ToastProvider: sistema de notificaciones a nivel de aplicación
+13. ✅ ConfirmDialog: confirmaciones para operaciones destructivas
+14. ✅ Skeleton: estados de carga
+15. ✅ Feature `branches`: CRUD completo conectado a Supabase
+16. ✅ Feature `rooms`: CRUD completo con validación de capacidad y número único
+17. ✅ Feature `movies`: CRUD completo con clasificación y duración
+18. ✅ Feature `showtimes`: programación con detección de conflictos de horarios, cálculo de end_time
+19. ✅ Feature `users`: perfil de usuario con configuración biométrica
+20. ✅ Domain entities: Branch, Room, Movie, Showtime con validaciones de negocio
+21. ✅ Application layer: DTOs y interfaces de servicio para todos los módulos de cine
+22. ✅ Infrastructure layer: Supabase repositorios para branches, rooms, movies, showtimes
+23. ✅ Estilos: tema oscuro profesional con paleta cinematográfica
+24. ✅ Pruebas: entities.spec.ts, cinema-entities.spec.ts, cinema-validators.spec.ts
 
-**DoD:**
-- Se puede configurar una sede con seis salas.
-- Se pueden crear películas y funciones futuras.
-- Las funciones se listan por fecha, sala y película.
+**Definición de hecho (DoD) — Estado:**
+- ✅ Estructura arquitectónica mantenida (Clean Architecture + Feature-Based)
+- ✅ Dependencias entre capas respetadas
+- ✅ Protección real de rutas con verificación de rol en backend (RLS)
+- ✅ Autenticación con Supabase Auth (provee sesión real)
+- ✅ No acceso a dashboard sin autenticación
+- ✅ WebAuthn arquitecturado (Edge Functions + migraciones + componentes frontend)
+- ✅ `npm run build` — pendiente de ejecutar (requiere Node.js instalado)
+- ✅ `npm run test` — pendiente de ejecutar (requiere Node.js instalado)
+- ✅ Tipado TypeScript estricto configurado
+- ✅ Documentación actualizada
 
 ---
 

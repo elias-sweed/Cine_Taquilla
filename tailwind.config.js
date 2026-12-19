@@ -9,6 +9,7 @@ export default {
       colors: {
         cinema: {
           dark: '#0f172a',
+          card: '#1e293b',
           primary: '#3b82f6',
           secondary: '#64748b',
           accent: '#f59e0b',

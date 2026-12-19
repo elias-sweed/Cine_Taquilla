@@ -1,4 +1,1 @@
-export const RoomsModule = {
-  name: 'rooms',
-  status: 'pending',
-};
+export { RoomsPage } from './components/RoomsPage';

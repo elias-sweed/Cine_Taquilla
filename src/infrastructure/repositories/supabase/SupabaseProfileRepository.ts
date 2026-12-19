@@ -1,7 +1,7 @@
 import { getSupabaseClient } from '../../supabase/client';
-import type { ProfileRepository, Profile } from '../../../../domain/interfaces/repositories/ProfileRepository';
-import type { UserRole } from '../../../../domain/shared/types/UserRole';
-import { DomainError } from '../../../../domain/shared/errors/DomainError';
+import type { ProfileRepository, Profile } from '../../../domain/interfaces/repositories/ProfileRepository';
+import type { UserRole } from '../../../domain/shared/types/UserRole';
+import { DomainError } from '../../../domain/shared/errors/DomainError';
 
 export class SupabaseProfileRepository implements ProfileRepository {
   async findById(id: string): Promise<Profile | null> {

@@ -2,8 +2,9 @@ export const routes = {
   root: '/',
   login: '/login',
   dashboard: '/dashboard',
-  movies: '/movies',
+  branches: '/branches',
   rooms: '/rooms',
+  movies: '/movies',
   showtimes: '/showtimes',
   tickets: '/tickets',
   ticketImport: '/ticket-import',
@@ -12,6 +13,7 @@ export const routes = {
   attendance: '/attendance',
   reports: '/reports',
   users: '/users',
+  profile: '/profile',
   notFound: '/not-found',
   config: '/config',
 } as const;

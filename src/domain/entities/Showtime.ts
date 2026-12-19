@@ -66,14 +66,14 @@ export class Showtime {
   toPlainObject(): Record<string, unknown> {
     return {
       id: this.id,
-      movieId: this.movieId,
-      roomId: this.roomId,
-      showDate: this.showDate,
-      showTime: this.showTime,
-      endTime: this.endTime,
-      isActive: this.isActive,
-      createdAt: this.createdAt.toISOString(),
-      updatedAt: this.updatedAt.toISOString(),
+      movie_id: this.movieId,
+      room_id: this.roomId,
+      show_date: this.showDate,
+      show_time: this.showTime,
+      end_time: this.endTime,
+      is_active: this.isActive,
+      created_at: this.createdAt.toISOString(),
+      updated_at: this.updatedAt.toISOString(),
     };
   }
 }

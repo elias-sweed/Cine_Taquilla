@@ -1,4 +1,1 @@
-export const UsersModule = {
-  name: 'users',
-  status: 'pending',
-};
+export { ProfilePage } from './components/ProfilePage';
