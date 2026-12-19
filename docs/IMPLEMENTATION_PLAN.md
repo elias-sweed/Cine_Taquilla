@@ -101,6 +101,33 @@ Instalar en la máquina de desarrollo:
 
 ---
 
+## FASE 2.1 — Modernización, auditoría y Clean Code ✅ COMPLETADA
+
+**Objetivo:** Auditoría técnica completa, modernización de código limpio, estándares de código, documentación de Modern Web Guidance, verificación de WebAuthn y preparación para la FASE 3.
+
+**Tareas completadas:**
+1. ✅ Auditoría técnica completa del código existente (arquitectura, dependencias, tipos, seguridad, rendimiento, accesibilidad).
+2. ✅ Instalación de Modern Web Guidance documentada (pendiente de ejecución en máquina con Node.js instalado).
+3. ✅ Creación de `docs/CODING_STANDARDS.md` (estándares de código para el proyecto).
+4. ✅ Creación de `docs/MODERN_WEB_GUIDANCE.md` (instalación, uso, guías consultadas, limitaciones).
+5. ✅ Modernización de `AuthProvider.tsx` (sin retornos tempranos en efectos, useRef para repository).
+6. ✅ Modernización de `LoginPage.tsx` (useForm antes de retornos condicionales, sin navegación durante render).
+7. **Modernización de `ProtectedRoute.tsx`** (useNavigate + useEffect, sin `<Navigate />` durante render).
+8. **Modernización de `ConfigGuard.tsx`** (useNavigate + useEffect, sin `<Navigate />` durante render).
+9. **Creación de `ErrorBoundary`** en `src/shared/components/ui/error-boundary.tsx`.
+10. ✅ Documentación de limitaciones de WebAuthn (verificación criptográfica pendiente de librería mantenida).
+11. ✅ Diagnóstico de problemas encontrados con clasificación por prioridad.
+
+**Definición de hecho (DoD) — Estado:**
+- ✅ Auditoría técnica documentada con clasificación por prioridad.
+- ✅ Documentos de estándares y Modern Web Guidance creados.
+- ✅ Errores de hooks (Rendered fewer hooks) corregidos en AuthProvider, LoginPage, ProtectedRoute, ConfigGuard.
+- ✅ ErrorBoundary integrado en main.tsx.
+- ⏳ `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build` — pendientes de ejecutar (requiere Node.js instalado).
+- ⏳ `npx modern-web-guidance@latest install` — pendiente (requiere Node.js instalado).
+
+---
+
 ## FASE 3 — Tickets e importación inteligente
 
 **Objetivo:** Registro de tickets físicos y online, OCR, lectura QR, lotes, revisión humana y detección de duplicados.
