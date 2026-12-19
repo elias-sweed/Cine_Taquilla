@@ -201,10 +201,10 @@ end;
 $$ language plpgsql;
 
 do $$
+declare
+  tbl record;
 begin
-  for tbl in (
-    select tablename from pg_tables where schemaname = 'public'
-  ) loop
+  for tbl in select tablename from pg_tables where schemaname = 'public' loop
     execute format('create trigger update_%I_updated_at before update on public.%I for each row execute function update_updated_at_column()', tbl.tablename, tbl.tablename);
   end loop;
 end $$;
